@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>June Series: Part 2 🎬</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            background-color: #0b0b0b;
+            color: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            padding: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Efek Bunga Berguguran */
+        .rose {
+            position: fixed;
+            top: -20px;
+            font-size: 20px;
+            z-index: 1;
+            user-select: none;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            to {
+                transform: translateY(105vh) translateX(50px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Tombol Musik */
+        .music-control {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: rgba(18, 18, 18, 0.8);
+            border: 1px solid #ff69b4;
+            color: #ff69b4;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 4px 10px rgba(255, 105, 180, 0.1);
+            z-index: 100;
+            backdrop-filter: blur(5px);
+        }
+
+        .container {
+            max-width: 400px;
+            width: 100%;
+            height: 85vh;
+            background: rgba(18, 18, 18, 0.95);
+            padding: 20px 15px;
+            border-radius: 24px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(255, 105, 180, 0.15);
+            border: 1px solid #222;
+            position: relative;
+            z-index: 10;
+            backdrop-filter: blur(5px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* SCREEN 1: INTRO / WELCOME SCREEN */
+        #intro-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+        }
+        .input-quiz {
+            width: 85%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #333;
+            background: #1a1a1a;
+            color: white;
+            text-align: center;
+            font-size: 0.9rem;
+            margin-top: 5px;
+            outline: none;
+        }
+        .input-quiz:focus {
+            border-color: #ff69b4;
+        }
+        .error-msg {
+            color: #ff4a4a;
+            font-size: 0.75rem;
+            display: none;
+            margin-top: -5px;
+        }
+
+        /* SCREEN 2: MAIN CONTENT */
+        #main-content {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            justify-content: flex-start;
+        }
+
+        /* Galeri Foto Fit-to-Screen */
+        .photo-gallery {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 12px;
+            flex-shrink: 0;
+        }
+        .photo-item:first-child {
+            grid-column: span 3;
+            height: 110px;
+        }
+        .photo-item {
+            width: 100%;
+            height: 65px;
+            background: #222;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #333;
+        }
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .header-icon {
+            font-size: 1.6rem;
+            margin-bottom: 2px;
+        }
+        
+        h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #ffffff;
+        }
+        h2 span {
+            color: #ff69b4;
+        }
+        
+        .sub-text {
+            color: #aaa;
+            font-size: 0.8rem;
+            line-height: 1.4;
+            margin-bottom: 15px;
+        }
+
+        /* Box Pembungkus Tombol */
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            position: relative;
+            flex-grow: 1;
+            justify-content: flex-start;
+        }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            z-index: 5;
+            white-space: nowrap;
+        }
+        .btn-pink {
+            background: #ff69b4;
+            color: #000000;
+            box-shadow: 0 4px 12px rgba(255, 105, 180, 0.15);
+        }
+        .btn-pink:hover {
+            background: #ff85c2;
+            transform: translateY(-2px);
+        }
+        .btn-ghost {
+            background: transparent;
+            color: #ff69b4;
+            border: 1px solid #ff69b4;
+        }
+
+        /* TOMBOL JAHIL MAWATISH - Posisi awal nempel statis mengikuti aliran tombol */
+        #btn-prank {
+            position: relative; /* Statis mengikuti aliran flexbox di awal */
+            background: #1a1a1a;
+            color: #555;
+            border: 1px solid #222;
+            z-index: 50;
+            width: 260px;
+            height: 38px;
+            line-height: 36px;
+            font-size: 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 0 auto; /* Supaya posisinya pas di tengah */
+            transition: left 0.12s ease-out, top 0.12s ease-out;
+        }
+
+        /* Screen Sukses / Kembang Api */
+        #success-screen {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #121212;
+            border-radius: 24px;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 1000;
+        }
+        .firework-icon {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            animation: bounce 1s infinite alternate;
+        }
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-8px); }
+        }
+        .success-title {
+            color: #ff69b4;
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .success-p {
+            color: #ddd;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                max-width: 420px;
+                padding: 25px 20px;
+            }
+            .photo-item:first-child { height: 140px; }
+            .photo-item { height: 85px; }
+            h2 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<button class="music-control" id="musicBtn">🎵 Musikkkk</button>
+<audio id="bgMusic" src="taylor_swift_lover.mp3" loop></audio>
+
+<div class="container" id="main-container">
+    
+    <div id="intro-screen">
+        <div style="font-size: 2.5rem; animation: pulse 1.5s infinite;">👋🌸</div>
+        <h2 style="font-size: 1.4rem;">Halo, <span>Oryzaaa!</span> ✨</h2>
+        <p style="color: #aaa; font-size: 0.85rem; padding: 0 10px; line-height: 1.5;">
+            Sebelum kamu masuk ke halaman berikut nya, jawab pertanyaan ini dulu ya untuk mendeteksi kalau kamu bukan ai:
+        </p>
+        <div style="width: 100%; text-align: center; margin: 6px 0;">
+            <label style="font-size: 0.8rem; color: #ff69b4; font-weight: 600;">Siapa nama cowok kesayangan kamu? 😜</label>
+            <input type="text" id="answerInput" class="input-quiz" placeholder="Ketik nama panggilan nya disini...">
+        </div>
+        <p class="error-msg" id="errorMsg">arghh salah! masa kamu lupa sih, ayo diinget lagi wkwk 🤫</p>
+        <button onclick="checkAnswer()" class="btn btn-pink" style="width: 85%; margin-top: 10px;">Lanjut Gan 🚀</button>
+    </div>
+
+    <div id="main-content">
+        <div class="photo-gallery">
+            <div class="photo-item"><img src="foto1.jpg" alt="Us 1"></div>
+            <div class="photo-item"><img src="foto2.jpg" alt="Us 2"></div>
+            <div class="photo-item"><img src="foto3.jpg" alt="Us 3"></div>
+            <div class="photo-item"><img src="foto4.jpg" alt="Us 4"></div>
+            <div class="photo-item"><img src="foto5.jpg" alt="Us 5"></div>
+            <div class="photo-item"><img src="foto6.jpg" alt="Us 6"></div>
+            <div class="photo-item"><img src="foto7.jpg" alt="Us 7"></div>
+        </div>
+
+        <div class="header-icon">🌹</div>
+        <h2>June Series: <span>Part 2</span> 🎬</h2>
+        <p class="sub-text">kira-kira, besok kamu prefer kita kemana?</p>
+        
+        <div class="btn-group" id="group-tombol">
+            <button onclick="selectOption('Opsi 1: Kita Explorer K-Town', 'Fix%20opsi%20The%20Explorer%20di%20K-Town%20hihi')" class="btn btn-pink">🍜 Opsi 1: Kita Explorer K-Town</button>
+            <button onclick="selectOption('Opsi 2: Kita Chill Nyari Cafe Lucu', 'Fix%20opsi%20%20buat%20keCafe%20Lucu%20ya%20sayang!%20🎳')" class="btn btn-pink">☕ Opsi 2: Kita Chill Nyari Cafe Lucu</button>
+            <button onclick="selectOption('Opsi 3: Aku Ikut Luqy yang ganteng Aja', 'Aku%20ikut%20kamu%20aja%deh%sayang🏎️')" class="btn btn-pink">🏎️ Opsi 3: Aku Ikut Luqy yang ganteng Aja </button>
+            
+            <!-- Tombol ditaruh langsung nempel di bawah opsi 3 tanpa pembungkus .prank-zone -->
+            <button id="btn-prank" onclick="alertCaught()" class="btn btn-ghost">ga dulu ya mau main sama mawatish</button>
+        </div>
+    </div>
+
+    <div id="success-screen">
+        <div class="firework-icon">🎆✨🎉</div>
+        <div class="success-title">Yeayy!! 🥰</div>
+        <div class="success-p" id="success-message">Sampai bertemu nanti yaa!</div>
+    </div>
+</div>
+
+<script>
+    function checkAnswer() {
+        const input = document.getElementById('answerInput').value.trim().toLowerCase();
+        const errorMsg = document.getElementById('errorMsg');
+        const introScreen = document.getElementById('intro-screen');
+        const mainContent = document.getElementById('main-content');
+
+        if (input === 'luqyan' || input === 'shafarul' || input === 'luqy' || input === 'nur' || input === 'azka' || input === 'luqy ganteng' ) {
+            errorMsg.style.display = 'none';
+            introScreen.style.display = 'none';
+            mainContent.style.display = 'flex';
+        } else {
+            errorMsg.style.display = 'block';
+            document.getElementById('answerInput').value = ''; 
+        }
+    }
+
+    // 1. Logika Menghindar Dinamis (Nempel rapi di bawah Opsi 3, berubah ke absolute pas disentuh)
+    const prankBtn = document.getElementById('btn-prank');
+    const btnGroup = document.getElementById('group-tombol');
+    let isPrankActive = false; 
+
+    function moveButton(e) {
+        if (e) e.preventDefault(); 
+
+        // Begitu disentuh/di-hover pertama kali, posisinya langsung diubah ke absolute di dalam area .btn-group
+        if (!isPrankActive) {
+            prankBtn.style.position = 'absolute';
+            isPrankActive = true;
+        }
+
+        // Ruang gerak dihitung berdasarkan total area box tombol
+        const maxX = btnGroup.clientWidth - prankBtn.clientWidth;
+        const maxY = btnGroup.clientHeight - prankBtn.clientHeight;
+
+        const randomX = Math.floor(Math.random() * maxX);
+        const randomY = Math.floor(Math.random() * maxY);
+
+        prankBtn.style.left = randomX + 'px';
+        prankBtn.style.top = randomY + 'px';
+    }
+    
+    prankBtn.addEventListener('mouseover', moveButton);
+    prankBtn.addEventListener('touchstart', moveButton, {passive: false});
+    prankBtn.addEventListener('touchmove', moveButton, {passive: false});
+
+    function alertCaught() {
+        alert("tetott, maap ga bisa, aku udah kangen banget sama kamu hehe😭😭");
+        moveButton();
+    }
+
+    // 2. Logika Efek Bunga Berguguran
+    const flowers = ['🌸', '🌹', '✨', '💖', '🎆', '🎉'];
+    function createRose() {
+        const rose = document.createElement('div');
+        rose.classList.add('rose');
+        rose.innerText = flowers[Math.floor(Math.random() * flowers.length)];
+        rose.style.left = Math.random() * 100 + 'vw';
+        rose.style.animationDuration = Math.random() * 3 + 2 + 's'; 
+        document.body.appendChild(rose);
+        
+        setTimeout(() => { rose.remove(); }, 5000);
+    }
+    let flowerInterval = setInterval(createRose, 400);
+
+    // 3. Logika Kontrol Musik Taylor Swift
+    const musicBtn = document.getElementById('musicBtn');
+    const audio = document.getElementById('bgMusic');
+    musicBtn.addEventListener('click', () => {
+        if (audio.paused) {
+            audio.play();
+            musicBtn.innerText = "⏸️ Pause Swiftie Mode";
+            musicBtn.style.background = "#ff69b4";
+            musicBtn.style.color = "#000";
+        } else {
+            audio.pause();
+            musicBtn.innerText = "🎵 Play Swiftie Mode";
+            musicBtn.style.background = "#121212";
+            musicBtn.style.color = "#ff69b4";
+        }
+    });
+
+    // 4. Logika Transisi Sukses
+    function selectOption(optionName, waText) {
+        document.getElementById('main-content').style.display = 'none';
+
+        const successScreen = document.getElementById('success-screen');
+        successScreen.style.display = 'flex';
+        
+        const msgElement = document.getElementById('success-message');
+        msgElement.innerHTML = `Sampai bertemu di <br><b>${optionName}</b> nanti yaa! ❤️<br><br><span style="font-size:0.75rem; color:#555;">Mengalihkan ke WhatsApp Luqy Ganteng...</span>`;
+        
+        clearInterval(flowerInterval);
+        flowerInterval = setInterval(createRose, 100); 
+
+        setTimeout(() => {
+            window.location.href = `https://wa.me/6289614884125?text=${waText}`;
+        }, 3200);
+    }
+</script>
+
+</body>
+</html>
